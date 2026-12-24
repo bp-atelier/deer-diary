@@ -7,7 +7,9 @@ import {
   Info,
   Monitor,
   Moon,
+  Share,
   ShieldCheck,
+  Smartphone,
   Sun,
   Type,
   Upload,
@@ -31,11 +33,13 @@ import {
   type ThemeMode,
 } from '@/core';
 import { THEME_PRESETS, useTheme } from '@/theme';
+import { useInstallPrompt } from '@/pwa/useInstallPrompt';
 import { AboutModal } from './AboutModal';
 
 export function SettingsView() {
   const { preferences, resolvedThemeId, setThemeMode, setFontScale, updatePreferences } =
     useTheme();
+  const { canInstall, isIos, isInstalled, install } = useInstallPrompt();
   const storage = getStorageAdapter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -336,6 +340,42 @@ export function SettingsView() {
           </div>
         </div>
       </div>
+
+      {/* Install App (hidden when already installed or unsupported) */}
+      {!isInstalled && (canInstall || isIos) && (
+        <div className="settings-card">
+          <h2 className="settings-card-title">
+            <Smartphone size={16} />
+            <span>Install App</span>
+          </h2>
+          {canInstall ? (
+            <>
+              <p className="settings-card-desc">
+                Add Deer Diary to your device for a calm, distraction-free window and instant
+                offline access.
+              </p>
+              <div className="action-grid">
+                <button
+                  type="button"
+                  className="soft-pill-btn is-accent"
+                  onClick={() => void install()}
+                >
+                  <Download size={15} />
+                  <span>Install Deer Diary</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="settings-card-desc" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span>To install on iPhone or iPad, tap</span>
+              <Share size={14} aria-hidden="true" />
+              <strong>Share</strong>
+              <span>and choose</span>
+              <strong>Add to Home Screen</strong>.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Compact About Launcher (opens pop-up window) */}
       <button
