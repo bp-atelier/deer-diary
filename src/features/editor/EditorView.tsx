@@ -112,6 +112,7 @@ export function EditorView({
   };
 
   const hasPersistedCurrent = dayEntries.some((e) => e.id === editor.entryId);
+  const isNewUnsavedDraft = !hasPersistedCurrent && dayEntries.length >= 1;
 
   const wordCount = countWords(editor.body);
   const charCount = countChars(editor.body);
@@ -185,8 +186,17 @@ export function EditorView({
         </div>
       </div>
 
-      {dayEntries.length > 1 && (
+      {(dayEntries.length > 1 || isNewUnsavedDraft) && (
         <div className="day-entries-strip" aria-label="Entries on this date">
+          {isNewUnsavedDraft && (
+            <button
+              type="button"
+              className="entry-chip is-active"
+              aria-current="true"
+            >
+              New entry
+            </button>
+          )}
           {dayEntries.map((item, idx) => {
             const label =
               item.title?.trim() ||

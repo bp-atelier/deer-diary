@@ -42,13 +42,15 @@ function resolveTheme(mode: ThemeMode, systemDark: boolean): ThemePresetId {
 
 function applyThemeToDom(themeId: ThemePresetId, fontScale: FontScale, mode: ThemeMode): void {
   const root = document.documentElement;
+  const themeColor = THEME_PRESETS[themeId].themeColor;
   root.setAttribute('data-theme', themeId);
   root.setAttribute('data-font-scale', fontScale);
+  root.style.backgroundColor = themeColor;
 
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute('content', THEME_PRESETS[themeId].themeColor);
-  }
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  metas.forEach((meta) => {
+    meta.setAttribute('content', themeColor);
+  });
 
   // Keep localStorage strictly for synchronous pre-hydration boot (prevents theme flash).
   try {

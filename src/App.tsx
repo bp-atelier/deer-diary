@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { getTodayDateKey, type JournalEntry } from '@/core';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -22,23 +22,57 @@ function SaveStatusPill({ status }: { status: SaveStatus }) {
   );
 }
 
+const VALID_ROUTES = new Set<AppRoute>(['write', 'entries', 'settings']);
+
+function getRouteFromLocation(): AppRoute {
+  if (typeof window === 'undefined') return 'write';
+  const hash = window.location.hash.replace(/^#/, '') as AppRoute;
+  return VALID_ROUTES.has(hash) ? hash : 'write';
+}
+
 function DiaryShell() {
   const { isDark, setThemeMode } = useTheme();
-  const [route, setRoute] = useState<AppRoute>('write');
+  const [route, setRoute] = useState<AppRoute>(getRouteFromLocation);
   const [selectedDateKey, setSelectedDateKey] = useState<string>(() => getTodayDateKey());
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved-local');
   const flushRef = useRef<() => Promise<void>>(async () => {});
+  const routeRef = useRef<AppRoute>(route);
+  routeRef.current = route;
 
   const registerFlush = useCallback((fn: () => Promise<void>) => {
     flushRef.current = fn;
   }, []);
 
+  // Ensure initial history state matches the starting route so Back works cleanly
+  useEffect(() => {
+    const initial = getRouteFromLocation();
+    window.history.replaceState({ route: initial }, '', `${window.location.pathname}${window.location.search}#${initial}`);
+  }, []);
+
+  // Handle Android / browser Back & Forward navigation between tabs
+  useEffect(() => {
+    const onPopState = () => {
+      const next = getRouteFromLocation();
+      if (next === routeRef.current) return;
+      if (routeRef.current === 'write' && next !== 'write') {
+        void flushRef.current().finally(() => setRoute(next));
+      } else {
+        setRoute(next);
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleNavigate = useCallback(
     async (next: AppRoute) => {
+      if (next === route) return;
       if (route === 'write' && next !== 'write') {
         await flushRef.current();
       }
+      window.history.pushState({ route: next }, '', `${window.location.pathname}${window.location.search}#${next}`);
       setRoute(next);
     },
     [route]
@@ -49,17 +83,23 @@ function DiaryShell() {
     setSelectedEntryId(entryId ?? null);
   }, []);
 
-  const handleOpenEntry = useCallback((entry: JournalEntry) => {
-    setSelectedDateKey(entry.dateKey);
-    setSelectedEntryId(entry.id);
-    setRoute('write');
-  }, []);
+  const handleOpenEntry = useCallback(
+    (entry: JournalEntry) => {
+      setSelectedDateKey(entry.dateKey);
+      setSelectedEntryId(entry.id);
+      void handleNavigate('write');
+    },
+    [handleNavigate]
+  );
 
-  const handleCreateForDate = useCallback((dateKey: string) => {
-    setSelectedDateKey(dateKey);
-    setSelectedEntryId(null);
-    setRoute('write');
-  }, []);
+  const handleCreateForDate = useCallback(
+    (dateKey: string) => {
+      setSelectedDateKey(dateKey);
+      setSelectedEntryId(null);
+      void handleNavigate('write');
+    },
+    [handleNavigate]
+  );
 
   return (
     <div className="app-shell">

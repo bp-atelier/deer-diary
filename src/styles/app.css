@@ -10,6 +10,12 @@ body,
   min-height: 100%;
   margin: 0;
   padding: 0;
+  background-color: var(--bg-canvas);
+}
+
+html {
+  color: var(--text-primary);
+  overscroll-behavior-y: none;
 }
 
 body {

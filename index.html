@@ -4,9 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Deer Diary — a calm, private, local-first daily diary." />
-    <meta name="theme-color" content="#F6F2E9" />
+    <meta name="theme-color" content="#F6F2E9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151A17" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Deer Diary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -23,11 +24,13 @@
               window.matchMedia('(prefers-color-scheme: dark)').matches);
           var theme = isDark ? 'moonlit-moss' : 'meadow-light';
           var root = document.documentElement;
+          var bg = isDark ? '#151A17' : '#F6F2E9';
           root.setAttribute('data-theme', theme);
           root.setAttribute('data-font-scale', scale);
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) {
-            meta.setAttribute('content', isDark ? '#151A17' : '#F6F2E9');
+          root.style.backgroundColor = bg;
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            metas[i].setAttribute('content', bg);
           }
         } catch (e) {}
       })();
