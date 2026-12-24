@@ -2,7 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const BASE_PATH = '/deer-diary/';
+
 export default defineConfig({
+  base: BASE_PATH,
   resolve: {
     alias: {
       '@': '/src',
@@ -21,8 +24,8 @@ export default defineConfig({
         background_color: '#F6F2E9',
         display: 'standalone',
         orientation: 'portrait-primary',
-        start_url: '/',
-        scope: '/',
+        start_url: BASE_PATH,
+        scope: BASE_PATH,
         categories: ['lifestyle', 'productivity'],
         icons: [
           {
@@ -47,7 +50,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${BASE_PATH}index.html`,
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'document',

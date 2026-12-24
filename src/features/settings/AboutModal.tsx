@@ -35,7 +35,7 @@ const TIP_CONFIG = {
   title: 'Send a Tip',
   message:
     'Thank you for even opening this page. Deer Diary is completely free and ad-free. If these quiet pages have brought you a moment of calm, any small tip helps keep it alive and growing.',
-  qrImagePath: '/upi-qr.png',
+  qrImagePath: `${import.meta.env.BASE_URL}upi-qr.png`,
   qrPlaceholderLabel: 'Add your UPI QR image at',
   qrPlaceholderPath: 'public/upi-qr.png',
   supportedApps: 'GPay · PhonePe · Paytm · BHIM',
